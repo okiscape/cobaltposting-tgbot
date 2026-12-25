@@ -18,3 +18,17 @@ def datetime_from_timestamp(timestamp: int | float):
 
 def escapeHtml(text):
     return str(text).replace("<", "&lt;").replace(">", "&gt;")
+
+
+def format_uptime(since: datetime) -> str:
+    total = max(0, int((nowdt() - since).total_seconds()))
+    days, rem = divmod(total, 86400)
+    hours, rem = divmod(rem, 3600)
+    minutes, seconds = divmod(rem, 60)
+    parts: list[str] = []
+    if days:
+        parts.append(f"{days}d")
+    if hours or days:
+        parts.append(f"{hours}h")
+    parts.append(f"{minutes}m{seconds}s")
+    return " ".join(parts)
