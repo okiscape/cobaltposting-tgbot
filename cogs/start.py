@@ -12,20 +12,20 @@ class Handler(cog.Cog):
             user = user[0]
             channel = await self.bot.get_chat(user.channelId)
             await message.answer(f"""<b>Welcome to the Cobalt Posting bot!</b>
-You can use this bot for quick and customizable posting in your channel.
+You can use this bot for quick posting in your channel.
 
 Or /setup to change your channel.
 You're currently posting in <b><a href="{channel.invite_link}">{channel.title}</a></b>""")
         else:
             await message.answer("""<b>Welcome to the Cobalt Posting bot!</b>
-You can use this bot for quick and customizable posting in your channel.
+You can use this bot for quick posting in your channel.
 
 Or /setup to setup bot in your channel.""")
 
     @cog.regMessage(cog.F.text == "/about")
     async def aboutCommand(self, message: cog.Message):
         await message.answer(
-            """This is the Cobalt-powered Posting bot, a quick and customizable posting bot for your channel.
+            """This is the Cobalt-powered Posting bot for quick posting in your channel.
 
 <b>This bot uses:</b>
  - https://github.com/imputnet/cobalt powered nodes

@@ -1,15 +1,4 @@
-"""
-caption_formatter.py - парсинг метаданных из URL и форматирование подписей.
-
-Доступные плейсхолдеры:
-    {url}               - оригинальная ссылка
-    {service}           - название сервиса с заглавной буквы (YouTube, TikTok, ...)
-    {service_lower}     - название сервиса в нижнем регистре (youtube, tiktok, ...)
-    {publisher}         - юзернейм/никнейм автора (@username или username)
-    {publisher_name}    - без @ (просто username)
-    {video_id}          - ID видео/поста (если извлекаемо)
-    {post_url}          - канонический URL поста (без query-параметров)
-"""
+"""Parse URL metadata for post captions."""
 
 from __future__ import annotations
 

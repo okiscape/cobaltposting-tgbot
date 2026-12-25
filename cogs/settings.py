@@ -25,19 +25,21 @@ class Handler(cog.Cog):
         else:
             nodes_display = "\n".join(f"• {n}" for n in nodes)
 
-        mode_display = "Replace bot nodes" if replace else "Add to bot nodes"
+        mode_display = (
+            "Use only your nodes" if replace else "Add your nodes to the default list"
+        )
 
         await message.answer(
             f"""<b>Your settings</b>
 
-<b>Custom nodes:</b>
+<b>Cobalt nodes:</b>
 {nodes_display}
 
 <b>Mode:</b> {mode_display}
 
 <i>Commands:</i>
-<code>/settings nodes url1,url2,...</code> - set custom nodes
-<code>/settings nodes</code> - clear custom nodes
+<code>/settings nodes url1,url2,...</code> - set your nodes
+<code>/settings nodes</code> - clear your nodes
 <code>/settings mode</code> - toggle replace/add mode""",
             parse_mode="HTML",
         )
@@ -65,7 +67,7 @@ class Handler(cog.Cog):
                 userId=message.from_user.id, cacheOverwrite=True
             )
             return await message.answer(
-                "Custom nodes cleared. Bot will use default nodes."
+                "Your nodes cleared. Bot will use default nodes."
             )
         else:
             nodes = [n.strip() for n in raw.split(",") if n.strip()]
@@ -82,7 +84,7 @@ class Handler(cog.Cog):
                 userId=message.from_user.id, cacheOverwrite=True
             )
             await message.answer(
-                f"Custom nodes set ({len(nodes)}):\n"
+                f"Your nodes set ({len(nodes)}):\n"
                 + "\n".join(f"• {n}" for n in nodes)
             )
 
@@ -104,9 +106,9 @@ class Handler(cog.Cog):
         await self.bot.dbm.readUsers(userId=message.from_user.id, cacheOverwrite=True)
 
         mode_text = (
-            "Replace bot nodes with my custom nodes"
+            "Use only your nodes"
             if new_mode
-            else "Add my custom nodes to bot nodes"
+            else "Add your nodes to the default list"
         )
         await message.answer(f"Mode changed to: <b>{mode_text}</b>", parse_mode="HTML")
 

@@ -1,7 +1,9 @@
+import asyncio
 import re
 from typing import Literal
 
 import cog
+from utils.caption import fetch_post_caption, format_post_caption
 
 
 def _media_kind(content_type: str) -> Literal["photo", "video", "gif", "document"]:
@@ -60,10 +62,12 @@ class Handler(cog.Cog):
                 "⚠️ Could not verify your role in the linked channel."
             )
 
-        if not re.match(r"(http|https):\/\/", message.text):
+        url_match = re.search(r"https?://[^\s<>]+", message.text or "")
+        if not url_match:
             return await message.reply(
                 "It doesnt seem like a link, i don't know how to download it."
             )
+        source_url = url_match.group(0).rstrip(").,]>\"'")
 
         user_id = message.from_user.id
 
@@ -81,17 +85,22 @@ class Handler(cog.Cog):
 
         self._downloading.add(user_id)
         rmsg = await message.answer("Downloading...")
+        caption_task = None
 
         try:
-            self.bot.log(f"Starting download for URL: {message.text}", type="debug")
+            self.bot.log(f"Starting download for URL: {source_url}", type="debug")
             custom_nodes = (
                 [n.strip() for n in user.customNodes if n.strip()]
                 if user.customNodes
                 else None
             )
             replace_nodes = user.replaceNodes or False
+            meta = cog.parser.parse_url(source_url)
+            caption_task = asyncio.create_task(
+                fetch_post_caption(self.bot.cobalt._session, meta)
+            )
             downloaded = await self.bot.cobalt.download_all_picker(
-                url=message.text,
+                url=source_url,
                 custom_nodes=custom_nodes,
                 replace_nodes=replace_nodes,
             )
@@ -101,13 +110,11 @@ class Handler(cog.Cog):
                 type="debug",
             )
 
-            meta = cog.parser.parse_url(message.text)
-            if meta.publisher:
-                caption = meta.format(
-                    '<a href="{post_url}">&gt; {service_lower}/{publisher}</a>'
-                )
-            else:
-                caption = meta.format('<a href="{post_url}">&gt; {service_lower}</a>')
+            try:
+                post_text = await caption_task
+            except Exception:
+                post_text = None
+            caption = format_post_caption(meta, post_text)
 
             sentmsg = None
             media_group: list = []
@@ -237,6 +244,8 @@ class Handler(cog.Cog):
             raise e
 
         finally:
+            if caption_task and not caption_task.done():
+                caption_task.cancel()
             self._downloading.discard(user_id)
 
 
