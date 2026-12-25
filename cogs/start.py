@@ -26,14 +26,13 @@ Or /setup to setup bot in your channel.""")
     async def aboutCommand(self, message: cog.Message):
         await message.answer(
             """This is the Cobalt-powered Posting bot, a quick and customizable posting bot for your channel.
-<i>This bot is still in development, so please, be patient with any issues.</i>
 
 <b>This bot uses:</b>
- - https://github.com/imputnet/cobalt
+ - https://github.com/imputnet/cobalt powered nodes
  - https://github.com/aiogram/aiogram
 and maybe something else
 
-[Source](https://github.com/okiscape/cobaltposting-tgbot)<i> created by <a href="https://github.com/okiscape">okiscape</a> (@nvr_bio)</i>"""
+<a href="https://github.com/okiscape/cobaltposting-tgbot">Sources</a><i> created by <a href="https://github.com/okiscape">okiscape</a> (@nvr_bio)</i>"""
         )
 
 
